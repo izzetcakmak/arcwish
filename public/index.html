@@ -3,68 +3,130 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arcwish — wishes paid in USDC on Arc, kept forever on Walrus</title>
-<meta name="description" content="Make a wish for 0.01 USDC on Arc. It mints an NFT and the wish itself is stored on Walrus through Morse.">
+<title>Arcwish — Make a wish. Publish an essay. Preserve your thesis. Forever.</title>
+<meta name="description" content="Arc proves who wrote it and when. Walrus keeps what was written. One 0.01 USDC payment, no server to trust.">
+<meta property="og:title" content="Arcwish — Arc proves it. Walrus keeps it.">
+<meta property="og:description" content="Make a wish, publish an essay or preserve your thesis: a USDC-paid proof of authorship on Arc, content kept on Walrus.">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-icon-180x180.png">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0b1020">
 <style>
   :root {
-    --bg: #0b1020; --panel: #121a33; --line: #243055; --text: #e8ecf8; --muted: #8f9bc0;
+    --bg: #0b1020; --panel: #121a33; --panel2: #0b1226; --line: #243055; --text: #e8ecf8; --muted: #93a0c4;
     --usdc: #3b82f6; --walrus: #2dd4bf; --gold: #fbbf24; --err: #f87171;
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(1200px 600px at 50% -200px, #1e2a5a 0%, var(--bg) 60%); color: var(--text); min-height: 100vh; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(1200px 700px at 50% -250px, #1f2d63 0%, var(--bg) 62%); color: var(--text); min-height: 100vh; }
   a { color: var(--walrus); }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; max-width: 960px; margin: 0 auto; }
-  .brand { font-weight: 800; font-size: 20px; letter-spacing: .3px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; max-width: 1040px; margin: 0 auto; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: .3px; text-decoration: none; color: var(--text); }
   .brand span { color: var(--gold); }
   .top-actions { display: flex; gap: 8px; align-items: center; }
-  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 600; }
+  button, .btn { font: inherit; border: 0; border-radius: 12px; padding: 11px 18px; cursor: pointer; font-weight: 650; text-decoration: none; display: inline-block; }
   button:disabled { opacity: .5; cursor: not-allowed; }
-  .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 6px 10px; font-size: 13px; }
+  .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 6px 11px; font-size: 13px; border-radius: 10px; }
   .primary { background: linear-gradient(135deg, var(--usdc), #6366f1); color: #fff; }
-  main { max-width: 960px; margin: 0 auto; padding: 0 24px 64px; }
-  .hero { text-align: center; padding: 28px 0 18px; }
-  .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 8px; line-height: 1.15; }
-  .hero p { color: var(--muted); margin: 0 auto; max-width: 620px; }
-  .chips { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-  .chip.usdc { border-color: var(--usdc); color: #93c5fd; }
-  .chip.walrus { border-color: var(--walrus); color: var(--walrus); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin-top: 22px; }
-  textarea { width: 100%; min-height: 96px; resize: vertical; background: #0b1226; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; }
-  textarea:focus { outline: 2px solid var(--usdc); border-color: transparent; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .secondary { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 24px 64px; }
+  section { margin-top: 56px; }
+  h2 { font-size: clamp(22px, 3.4vw, 30px); margin: 0 0 6px; line-height: 1.2; }
+  .lead { color: var(--muted); margin: 0 0 22px; max-width: 720px; }
+
+  /* hero */
+  .hero { text-align: center; padding: 34px 0 4px; margin-top: 0; }
+  .eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; letter-spacing: .4px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .eyebrow b.a { color: #93c5fd; } .eyebrow b.w { color: var(--walrus); }
+  .hero h1 { font-size: clamp(32px, 6.2vw, 60px); margin: 18px auto 0; line-height: 1.08; max-width: 900px; letter-spacing: -.5px; }
+  .hero h1 .rot { display: block; }
+  .hero h1 .forever { display: block; background: linear-gradient(90deg, #93c5fd, var(--walrus)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .sub { color: var(--muted); font-size: clamp(16px, 2.1vw, 19px); margin: 18px auto 0; max-width: 700px; }
+  .hero .sub strong { color: var(--text); }
+  .cta { display: flex; gap: 10px; justify-content: center; margin-top: 26px; flex-wrap: wrap; }
+  .formula { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 30px; flex-wrap: wrap; font-size: 14px; }
+  .formula .pill { padding: 8px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+  .formula .pill.a { border-color: #3b82f699; } .formula .pill.w { border-color: #2dd4bf99; } .formula .pill.r { border-color: #fbbf2499; }
+  .formula .op { color: var(--muted); font-weight: 700; }
+
+  /* pillars */
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+  .pillar { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .pillar .tag { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+  .pillar.a .tag { color: #93c5fd; } .pillar.w .tag { color: var(--walrus); } .pillar.r .tag { color: var(--gold); }
+  .pillar h3 { margin: 6px 0 8px; font-size: 19px; }
+  .pillar p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* use cases */
+  .uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .use { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .use:hover { border-color: var(--walrus); transform: translateY(-2px); }
+  .use .ic { font-size: 22px; } .use b { display: block; margin-top: 4px; } .use span { color: var(--muted); font-size: 13px; }
+
+  /* composer */
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab { background: var(--panel2); color: var(--muted); border: 1px solid var(--line); padding: 8px 14px; border-radius: 10px; font-size: 14px; }
+  .tab.on { color: var(--text); border-color: var(--usdc); background: #16224a; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+  input[type=text], textarea { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; }
+  textarea { min-height: 110px; resize: vertical; }
+  textarea.long { min-height: 240px; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+  input:focus, textarea:focus { outline: 2px solid var(--usdc); border-color: transparent; }
+  .drop { display: block; border: 1.5px dashed var(--line); border-radius: 14px; padding: 26px; text-align: center; color: var(--muted); cursor: pointer; background: var(--panel2); }
+  .drop.over { border-color: var(--walrus); color: var(--text); }
+  .files { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .file { display: flex; align-items: center; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 13px; max-width: 100%; }
+  .file img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+  .file .ic { width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; background: #16224a; border-radius: 6px; }
+  .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+  .file button { background: none; color: var(--muted); padding: 2px 6px; font-size: 16px; }
+  .gallery { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .gallery a { display: block; }
+  .gallery img { max-height: 160px; max-width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+  .wish .thumb { width: 100%; max-height: 160px; object-fit: cover; border-radius: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
   .muted { color: var(--muted); font-size: 14px; }
+  .fp { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--walrus); word-break: break-all; }
   .steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
-  .steps li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #0b1226; border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .steps li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   .steps li .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
   .steps li.active { color: var(--text); } .steps li.active .dot { background: var(--gold); animation: pulse 1s infinite; }
   .steps li.done { color: var(--text); } .steps li.done .dot { background: var(--walrus); }
   .steps li.fail { color: var(--err); } .steps li.fail .dot { background: var(--err); }
   .steps li a { margin-left: auto; font-size: 13px; }
   @keyframes pulse { 50% { opacity: .3; } }
+
+  /* how */
+  .how { counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .how div { background: var(--panel2); border: 1px solid var(--line); border-radius: 16px; padding: 18px; position: relative; }
+  .how div::before { counter-increment: s; content: counter(s); position: absolute; top: 14px; right: 16px; font-weight: 800; color: var(--line); font-size: 28px; }
+  .how b { display: block; margin-bottom: 4px; } .how span { color: var(--muted); font-size: 14px; }
+
+  /* wall */
   .stats { display: flex; gap: 12px; flex-wrap: wrap; }
-  .stat { flex: 1; min-width: 140px; background: #0b1226; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-  .stat b { display: block; font-size: 24px; }
+  .stat { flex: 1; min-width: 150px; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .stat b { display: block; font-size: 26px; }
+  .filters { display: flex; gap: 6px; margin: 16px 0 0; flex-wrap: wrap; }
   .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
-  .wish { background: #0b1226; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-  .wish q { font-size: 15px; word-break: break-word; }
-  .wish .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
+  .wish { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .wish .kind { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--gold); }
+  .wish q, .wish .t { font-size: 15px; word-break: break-word; }
+  .wish .t { font-weight: 700; }
+  .wish .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); gap: 6px; flex-wrap: wrap; margin-top: auto; }
   .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; }
   .badge.on { border-color: var(--walrus); color: var(--walrus); cursor: pointer; }
-  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; max-width: 640px; width: 92vw; }
-  dialog::backdrop { background: #000a; }
-  pre { background: #0b1226; padding: 12px; border-radius: 10px; overflow: auto; font-size: 12px; max-height: 50vh; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; max-width: 720px; width: 92vw; }
+  dialog::backdrop { background: #000b; }
+  pre { background: var(--panel2); padding: 12px; border-radius: 10px; overflow: auto; font-size: 12px; max-height: 46vh; white-space: pre-wrap; word-break: break-word; }
+  .fine { color: var(--muted); font-size: 12px; max-width: 760px; margin: 40px auto 0; text-align: center; }
   footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">Arc<span>wish</span></div>
+  <a class="brand" href="/">Arc<span>wish</span></a>
   <div class="top-actions">
     <button class="ghost" id="langBtn">TR</button>
     <button class="ghost" id="connectBtn" data-i18n="connect">Connect wallet</button>
@@ -73,47 +135,134 @@
 
 <main>
   <section class="hero">
-    <h1 data-i18n="title">Make a wish. Pay in USDC. Keep it forever.</h1>
-    <p data-i18n="subtitle">Every wish costs 0.01 USDC on Arc and mints an NFT. Then the wish itself is written to Walrus through Morse, so it outlives any server, including ours.</p>
-    <div class="chips">
-      <span class="chip usdc">Arc Testnet · USDC</span>
-      <span class="chip walrus">Walrus · Morse</span>
-      <span class="chip">ERC-721</span>
+    <span class="eyebrow"><b class="a">ARC</b> × <b class="w">WALRUS</b> <span data-i18n="eyebrow">· proof meets permanence</span></span>
+    <h1>
+      <span class="rot" data-i18n="h1a">Make a wish. Publish an essay.</span>
+      <span class="rot" data-i18n="h1b">Preserve your thesis and photos.</span>
+      <span class="forever" data-i18n="h1c">Forever.</span>
+    </h1>
+    <p class="sub" data-i18n-html="sub"></p>
+    <div class="cta">
+      <a class="btn primary" href="#write" data-i18n="ctaWrite">Start writing · 0.01 USDC</a>
+      <a class="btn secondary" href="#why" data-i18n="ctaWhy">Why pay at all?</a>
+    </div>
+    <div class="formula">
+      <span class="pill a" data-i18n="fA">Arc: who & when</span><span class="op">+</span>
+      <span class="pill w" data-i18n="fW">Walrus: what</span><span class="op">=</span>
+      <span class="pill r" data-i18n="fR">proof nobody can take back</span>
     </div>
   </section>
 
-  <section class="card">
-    <textarea id="wishInput" maxlength="280" data-i18n-ph="placeholder" placeholder="I wish…"></textarea>
-    <div class="row">
-      <span class="muted"><span id="feeLabel">0.01</span> USDC · <span id="charCount">0</span>/280</span>
-      <button class="primary" id="wishBtn" data-i18n="send">Make a wish · 0.01 USDC</button>
+  <section id="why">
+    <h2 data-i18n="whyH">Why 0.01 USDC is worth it</h2>
+    <p class="lead" data-i18n="whyLead">A free notes app keeps your words until the company changes its mind. Here you pay one cent once and get two things no platform can revoke.</p>
+    <div class="grid3">
+      <div class="pillar a"><span class="tag">Arc · <span data-i18n="pAtag">proof</span></span><h3 data-i18n="pAh">Who wrote it, and when</h3><p data-i18n="pAp">A USDC payment that settles in under a second seals your content's fingerprint and the timestamp on Arc. You receive an NFT as your certificate.</p></div>
+      <div class="pillar w"><span class="tag">Walrus · <span data-i18n="pWtag">permanence</span></span><h3 data-i18n="pWh">What was written, kept off our servers</h3><p data-i18n="pWp">The content itself is stored on Walrus, a decentralized storage network, through Morse. If our site disappears tomorrow, your words do not.</p></div>
+      <div class="pillar r"><span class="tag" data-i18n="pRtag">Together · trust</span><h3 data-i18n="pRh">No one can swap a single byte</h3><p data-i18n="pRp">Walrus only accepts the exact bytes whose fingerprint you paid for on Arc. Nobody can edit it later, and nobody can claim they wrote it first.</p></div>
     </div>
-    <ol class="steps" id="steps" hidden>
-      <li data-step="pay"><span class="dot"></span><span data-i18n="s1">Pay 0.01 USDC on Arc</span></li>
-      <li data-step="mint"><span class="dot"></span><span data-i18n="s2">Mint your wish NFT</span></li>
-      <li data-step="walrus"><span class="dot"></span><span data-i18n="s3">Store the wish on Walrus (Morse)</span></li>
-    </ol>
   </section>
 
-  <section class="card">
+  <section>
+    <h2 data-i18n="usesH">What people keep here</h2>
+    <p class="lead" data-i18n="usesLead">Anything that matters more because it can be proven and cannot be lost.</p>
+    <div class="uses">
+      <div class="use" data-go="wish"><div class="ic">🌠</div><b data-i18n="u1">A wish</b><span data-i18n="u1s">Witnessed on-chain, kept for good</span></div>
+      <div class="use" data-go="essay"><div class="ic">✍️</div><b data-i18n="u2">An essay or article</b><span data-i18n="u2s">Timestamped proof you wrote it first</span></div>
+      <div class="use" data-go="thesis"><div class="ic">🎓</div><b data-i18n="u3">Your thesis</b><span data-i18n="u3s">Years of work, safe from lost drives</span></div>
+      <div class="use" data-go="thesis"><div class="ic">📸</div><b data-i18n="u7">Photos & art</b><span data-i18n="u7s">Original files, provably yours</span></div>
+      <div class="use" data-go="essay"><div class="ic">🎵</div><b data-i18n="u4">Poems & lyrics</b><span data-i18n="u4s">Authorship before you share it</span></div>
+      <div class="use" data-go="thesis"><div class="ic">🔬</div><b data-i18n="u5">Research & data</b><span data-i18n="u5s">Prove what you had, and when</span></div>
+      <div class="use" data-go="essay"><div class="ic">💌</div><b data-i18n="u6">A letter to the future</b><span data-i18n="u6s">For your kids, or yourself in 2050</span></div>
+    </div>
+  </section>
+
+  <section id="write">
+    <h2 data-i18n="writeH">Write it once. Keep it forever.</h2>
+    <p class="lead" data-i18n="writeLead">Pick what you are preserving. Every option costs the same 0.01 USDC on Arc.</p>
+    <div class="card">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-kind="wish">🌠 <span data-i18n="tWish">Wish</span></button>
+        <button class="tab" data-kind="essay">✍️ <span data-i18n="tEssay">Essay / article</span></button>
+        <button class="tab" data-kind="thesis">🎓 <span data-i18n="tThesis">Thesis / document</span></button>
+      </div>
+
+      <div data-pane="wish">
+        <textarea id="wishInput" maxlength="280" data-i18n-ph="phWish"></textarea>
+        <div class="muted"><span id="charCount">0</span>/280 · <span data-i18n="wishNote">your wish is written on Arc and kept on Walrus</span></div>
+      </div>
+
+      <div data-pane="essay" hidden>
+        <label class="f" for="essayTitle" data-i18n="lTitle">Title</label>
+        <input type="text" id="essayTitle" maxlength="120">
+        <label class="f" for="essayBody" data-i18n="lBody">Text (Markdown welcome)</label>
+        <textarea id="essayBody" class="long" data-i18n-ph="phEssay"></textarea>
+        <div class="muted"><span id="essaySize">0</span> KB · <span data-i18n="essayNote">the full text goes to Walrus; only the title and fingerprint go on Arc</span></div>
+      </div>
+
+      <div data-pane="thesis" hidden>
+        <label class="f" for="thesisTitle" data-i18n="lTitle">Title</label>
+        <input type="text" id="thesisTitle" maxlength="120">
+      </div>
+
+      <label class="f" data-i18n="lFiles">Photos & documents</label>
+      <label class="drop" id="drop"><input type="file" id="fileInput" hidden multiple accept=".pdf,.doc,.docx,.epub,.txt,.md,.png,.jpg,.jpeg,.webp,.gif,image/*"><span id="dropText" data-i18n="drop">Drop photos, PDFs or documents here, or click to choose</span><br><span class="muted" data-i18n="dropHint">up to 5 files · 3 MB in total · large photos are resized in your browser</span></label>
+      <div class="files" id="files"></div>
+
+      <div id="fpRow" class="muted" hidden><span data-i18n="fpLabel">Fingerprint (sha256) sealed on Arc:</span> <span class="fp" id="fp"></span></div>
+
+      <div class="row">
+        <span class="muted"><span id="feeLabel">0.01</span> USDC · Arc Testnet</span>
+        <button class="primary" id="sendBtn" data-i18n="send">Seal it · 0.01 USDC</button>
+      </div>
+      <ol class="steps" id="steps" hidden>
+        <li data-step="pay"><span class="dot"></span><span data-i18n="s1">Pay 0.01 USDC on Arc</span></li>
+        <li data-step="mint"><span class="dot"></span><span data-i18n="s2">Mint your NFT certificate</span></li>
+        <li data-step="walrus"><span class="dot"></span><span data-i18n="s3">Store the content on Walrus (Morse)</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="howH">How it works</h2>
+    <div class="how">
+      <div><b data-i18n="h1t">You write</b><span data-i18n="h1d">Your browser computes a sha256 fingerprint of your text or file. Nothing leaves your device yet.</span></div>
+      <div><b data-i18n="h2t">Arc proves</b><span data-i18n="h2d">You pay 0.01 USDC; the title and fingerprint are written on Arc with your address and the time, and an NFT certificate is minted.</span></div>
+      <div><b data-i18n="h3t">Walrus keeps</b><span data-i18n="h3d">Our server checks the payment on Arc, checks the bytes match the fingerprint, and stores them on Walrus through Morse.</span></div>
+      <div><b data-i18n="h4t">Anyone verifies</b><span data-i18n="h4d">Read it back from Walrus, hash it, compare with Arc. No account, no trust in us required.</span></div>
+    </div>
+  </section>
+
+  <section id="wallSec">
+    <h2 data-i18n="wallH">The wall</h2>
     <div class="stats">
-      <div class="stat"><b id="statWishes">–</b><span class="muted" data-i18n="statWishes">wishes on Arc</span></div>
-      <div class="stat"><b id="statUsdc">–</b><span class="muted" data-i18n="statUsdc">USDC wished</span></div>
+      <div class="stat"><b id="statWishes">–</b><span class="muted" data-i18n="statWishes">entries sealed on Arc</span></div>
+      <div class="stat"><b id="statUsdc">–</b><span class="muted" data-i18n="statUsdc">USDC paid</span></div>
       <div class="stat"><b id="statWalrus">–</b><span class="muted" data-i18n="statWalrus">kept on Walrus</span></div>
+    </div>
+    <div class="filters" id="filters">
+      <button class="tab on" data-f="all" data-i18n="fAll">All</button>
+      <button class="tab" data-f="wish" data-i18n="tWish">Wish</button>
+      <button class="tab" data-f="essay" data-i18n="fEssay">Essays</button>
+      <button class="tab" data-f="thesis" data-i18n="fThesis">Theses</button>
+      <button class="tab" data-f="walrus" data-i18n="fWalrus">On Walrus</button>
     </div>
     <div class="wall" id="wall"></div>
   </section>
+
+  <p class="fine" data-i18n="fine">Testnet demo for the Arc + Walrus Challenge. On Walrus, storage is paid in epochs and can be extended; testnet networks are reset from time to time. Do not upload anything private: everything here is public.</p>
 </main>
 
 <dialog id="proof">
-  <h3 data-i18n="proofTitle">Read back from Walrus</h3>
+  <h3 id="proofTitle" data-i18n="proofTitle">Read back from Walrus</h3>
   <p class="muted" id="proofLinks"></p>
+  <div class="gallery" id="proofGallery"></div>
   <pre id="proofBody">…</pre>
   <form method="dialog" style="text-align:right"><button class="ghost">OK</button></form>
 </dialog>
 
 <footer>
-  <span data-i18n="footer">Built for the Arc + Walrus Challenge.</span>
+  <span data-i18n="footer">Arc proves it. Walrus keeps it.</span>
   · <a href="https://explorer.testnet.arc.io/address/0x7C51Acfdcff284c7cEc7b907ADc81948B632593a" target="_blank" rel="noopener">contract</a>
 </footer>
 
@@ -129,45 +278,209 @@ const CHAIN = {
 const EXPLORER = "https://explorer.testnet.arc.io";
 const SUISCAN = "https://suiscan.xyz/testnet/object/";
 const ABI = ["function makeAWish(string _message) payable", "function WISH_FEE() view returns (uint256)"];
+const MAX_DOC = 3 * 1024 * 1024;
+const MSG_RE = /^\[(wish|essay|thesis)\]\s+(.+?)\s+·\s+sha256:([0-9a-f]{64})$/s;
 
 const T = {
   en: {
-    connect: "Connect wallet", title: "Make a wish. Pay in USDC. Keep it forever.",
-    subtitle: "Every wish costs 0.01 USDC on Arc and mints an NFT. Then the wish itself is written to Walrus through Morse, so it outlives any server, including ours.",
-    placeholder: "I wish…", send: "Make a wish · 0.01 USDC",
-    s1: "Pay 0.01 USDC on Arc", s2: "Mint your wish NFT", s3: "Store the wish on Walrus (Morse)",
-    statWishes: "wishes on Arc", statUsdc: "USDC wished", statWalrus: "kept on Walrus",
-    proofTitle: "Read back from Walrus", footer: "Built for the Arc + Walrus Challenge.",
-    onWalrus: "on Walrus ✓", onlyArc: "Arc only", empty: "Write a wish first.", noWallet: "No EVM wallet found. Install MetaMask or Rabby.",
-    done: "Your wish is on Arc and on Walrus.", retry: "Walrus write failed, retrying…",
+    connect: "Connect wallet", eyebrow: "· proof meets permanence",
+    h1a: "Make a wish. Publish an essay.", h1b: "Preserve your thesis and photos.", h1c: "Forever.",
+    sub: "<strong>Arc proves who wrote it and when. Walrus keeps what was written.</strong> Together, for a single 0.01 USDC payment, without trusting any server — not even ours.",
+    ctaWrite: "Start writing · 0.01 USDC", ctaWhy: "Why pay at all?",
+    fA: "Arc: who & when", fW: "Walrus: what", fR: "proof nobody can take back",
+    whyH: "Why 0.01 USDC is worth it",
+    whyLead: "A free notes app keeps your words until the company changes its mind. Here you pay one cent once and get two things no platform can revoke.",
+    pAtag: "proof", pAh: "Who wrote it, and when",
+    pAp: "A USDC payment that settles in under a second seals your content's fingerprint and the timestamp on Arc. You receive an NFT as your certificate.",
+    pWtag: "permanence", pWh: "What was written, kept off our servers",
+    pWp: "The content itself is stored on Walrus, a decentralized storage network, through Morse. If our site disappears tomorrow, your words do not.",
+    pRtag: "Together · trust", pRh: "No one can swap a single byte",
+    pRp: "Walrus only accepts the exact bytes whose fingerprint you paid for on Arc. Nobody can edit it later, and nobody can claim they wrote it first.",
+    usesH: "What people keep here", usesLead: "Anything that matters more because it can be proven and cannot be lost.",
+    u1: "A wish", u1s: "With a photo, witnessed on-chain", u2: "An essay or article", u2s: "Timestamped proof you wrote it first",
+    u3: "Your thesis", u3s: "Years of work, safe from lost drives", u7: "Photos & art", u7s: "Original files, provably yours", u4: "Poems & lyrics", u4s: "Authorship before you share it",
+    u5: "Research & data", u5s: "Prove what you had, and when", u6: "A letter to the future", u6s: "For your kids, or yourself in 2050",
+    writeH: "Write it once. Keep it forever.", writeLead: "Pick what you are preserving. Every option costs the same 0.01 USDC on Arc.",
+    tWish: "Wish", tEssay: "Essay / article", tThesis: "Thesis / document",
+    phWish: "I wish…", wishNote: "your wish is written on Arc and kept on Walrus · add a photo if you like",
+    lTitle: "Title", lBody: "Text (Markdown welcome)", phEssay: "Start writing…",
+    essayNote: "the full text goes to Walrus; only the title and fingerprint go on Arc",
+    lFiles: "Photos & documents (optional for wishes and essays)", drop: "Drop photos, PDFs or documents here, or click to choose",
+    dropHint: "up to 5 files · 3 MB in total · large photos are resized in your browser",
+    fpLabel: "Fingerprint (sha256) sealed on Arc:", send: "Seal it · 0.01 USDC",
+    s1: "Pay 0.01 USDC on Arc", s2: "Mint your NFT certificate", s3: "Store the content on Walrus (Morse)",
+    howH: "How it works",
+    h1t: "You write", h1d: "Your browser computes a sha256 fingerprint of your text, photos and files. Nothing leaves your device yet.",
+    h2t: "Arc proves", h2d: "You pay 0.01 USDC; the title and fingerprint are written on Arc with your address and the time, and an NFT certificate is minted.",
+    h3t: "Walrus keeps", h3d: "Our server checks the payment on Arc, checks the bytes match the fingerprint, and stores them on Walrus through Morse.",
+    h4t: "Anyone verifies", h4d: "Read it back from Walrus, hash it, compare with Arc. No account, no trust in us required.",
+    wallH: "The wall", statWishes: "entries sealed on Arc", statUsdc: "USDC paid", statWalrus: "kept on Walrus",
+    fAll: "All", fEssay: "Essays", fThesis: "Theses", fWalrus: "On Walrus",
+    fine: "Testnet demo for the Arc + Walrus Challenge. On Walrus, storage is paid in epochs and can be extended; testnet networks are reset from time to time. Do not upload anything private: everything here is public.",
+    proofTitle: "Read back from Walrus", footer: "Arc proves it. Walrus keeps it.",
+    onWalrus: "on Walrus ✓", onlyArc: "Arc only", kWish: "Wish", kEssay: "Essay", kThesis: "Thesis",
+    open: "open ↗", verified: "✓ fingerprint matches Arc", mismatch: "✗ fingerprint does NOT match",
+    errEmpty: "Write something first.", errTitle: "Add a title.", errFile: "Files must total 3 MB or less.", errMax: "Up to 5 parts per entry.", errNoFile: "Add at least one file.",
+    parts: "files", files: "Files on Walrus",
+    noWallet: "No EVM wallet found. Install MetaMask or Rabby.",
   },
   tr: {
-    connect: "Cüzdan bağla", title: "Bir dilek tut. USDC ile öde. Sonsuza dek kalsın.",
-    subtitle: "Her dilek Arc üzerinde 0.01 USDC tutar ve bir NFT basar. Ardından dileğin kendisi Morse ile Walrus'a yazılır; hiçbir sunucuya, bizimkine bile bağlı kalmaz.",
-    placeholder: "Dileğim…", send: "Dilek tut · 0.01 USDC",
-    s1: "Arc'ta 0.01 USDC öde", s2: "Dilek NFT'ni bas", s3: "Dileği Walrus'a kaydet (Morse)",
-    statWishes: "Arc'taki dilek", statUsdc: "USDC ile dilendi", statWalrus: "Walrus'ta saklanan",
-    proofTitle: "Walrus'tan geri okundu", footer: "Arc + Walrus Challenge için yapıldı.",
-    onWalrus: "Walrus'ta ✓", onlyArc: "Sadece Arc", empty: "Önce bir dilek yaz.", noWallet: "EVM cüzdanı bulunamadı. MetaMask veya Rabby kur.",
-    done: "Dileğin hem Arc'ta hem Walrus'ta.", retry: "Walrus kaydı başarısız, tekrar deneniyor…",
+    connect: "Cüzdan bağla", eyebrow: "· kanıt ile kalıcılık buluştu",
+    h1a: "Bir dilek tut. Bir makale yaz.", h1b: "Tezini, fotoğraflarını sakla.", h1c: "Sonsuza dek.",
+    sub: "<strong>Arc kimin, ne zaman yazdığını kanıtlar. Walrus ne yazıldığını saklar.</strong> İkisi birlikte, tek bir 0.01 USDC ödemesiyle; hiçbir sunucuya, bizimkine bile güvenmen gerekmeden.",
+    ctaWrite: "Yazmaya başla · 0.01 USDC", ctaWhy: "Neden para vereyim?",
+    fA: "Arc: kim ve ne zaman", fW: "Walrus: ne", fR: "kimsenin geri alamayacağı kanıt",
+    whyH: "0.01 USDC neden değer?",
+    whyLead: "Ücretsiz bir not uygulaması yazdıklarını, şirket fikrini değiştirene kadar saklar. Burada bir kez, bir sent ödersin ve hiçbir platformun geri alamayacağı iki şeye sahip olursun.",
+    pAtag: "kanıt", pAh: "Kimin yazdığı ve ne zaman",
+    pAp: "Saniyenin altında kesinleşen bir USDC ödemesi, içeriğinin parmak izini ve tarihini Arc'a mühürler. Sertifikan olarak bir NFT alırsın.",
+    pWtag: "kalıcılık", pWh: "Ne yazıldığı, bizim sunucumuzda değil",
+    pWp: "İçeriğin kendisi Morse aracılığıyla merkeziyetsiz depolama ağı Walrus'a yazılır. Sitemiz yarın kapansa bile yazdıkların kaybolmaz.",
+    pRtag: "Birlikte · güven", pRh: "Tek bir bayt bile değiştirilemez",
+    pRp: "Walrus'a yalnızca Arc'ta parmak izi için ödeme yaptığın baytların birebir aynısı kabul edilir. Kimse sonradan değiştiremez, kimse \"önce ben yazdım\" diyemez.",
+    usesH: "İnsanlar burada ne saklıyor?", usesLead: "Kanıtlanabildiği ve kaybolmadığı için daha değerli olan her şey.",
+    u1: "Bir dilek", u1s: "Fotoğrafıyla, zincirde tanıklı", u2: "Makale veya deneme", u2s: "İlk senin yazdığının zaman damgalı kanıtı",
+    u3: "Bitirme tezin", u3s: "Yılların emeği, kayıp disklere karşı güvende", u7: "Fotoğraf ve sanat", u7s: "Orijinal dosyaların, kanıtlı şekilde senin", u4: "Şiir ve şarkı sözü", u4s: "Paylaşmadan önce yazarlığını kanıtla",
+    u5: "Araştırma ve veri", u5s: "Neyin, ne zaman elinde olduğunu kanıtla", u6: "Geleceğe mektup", u6s: "Çocuklarına ya da 2050'deki kendine",
+    writeH: "Bir kez yaz. Sonsuza dek kalsın.", writeLead: "Neyi saklayacağını seç. Hepsi Arc'ta aynı: 0.01 USDC.",
+    tWish: "Dilek", tEssay: "Makale / yazı", tThesis: "Tez / belge",
+    phWish: "Dileğim…", wishNote: "dileğin Arc'a yazılır, Walrus'ta saklanır · istersen bir fotoğraf ekle",
+    lTitle: "Başlık", lBody: "Metin (Markdown kullanabilirsin)", phEssay: "Yazmaya başla…",
+    essayNote: "metnin tamamı Walrus'a gider; Arc'a yalnızca başlık ve parmak izi yazılır",
+    lFiles: "Fotoğraf ve belgeler (dilek ve makalede isteğe bağlı)", drop: "Fotoğraf, PDF ya da belgeleri buraya bırak veya tıklayıp seç",
+    dropHint: "en fazla 5 dosya · toplam 3 MB · büyük fotoğraflar tarayıcında küçültülür",
+    fpLabel: "Arc'a mühürlenecek parmak izi (sha256):", send: "Mühürle · 0.01 USDC",
+    s1: "Arc'ta 0.01 USDC öde", s2: "NFT sertifikanı bas", s3: "İçeriği Walrus'a kaydet (Morse)",
+    howH: "Nasıl çalışır?",
+    h1t: "Sen yazarsın", h1d: "Tarayıcın metninin, fotoğraflarının ve dosyalarının sha256 parmak izini çıkarır. Henüz hiçbir şey cihazından çıkmaz.",
+    h2t: "Arc kanıtlar", h2d: "0.01 USDC ödersin; başlık ve parmak izi adresin ve zamanla birlikte Arc'a yazılır, NFT sertifikan basılır.",
+    h3t: "Walrus saklar", h3d: "Sunucumuz Arc'taki ödemeyi ve baytların parmak iziyle eşleştiğini kontrol eder, sonra Morse ile Walrus'a yazar.",
+    h4t: "Herkes doğrular", h4d: "Walrus'tan geri oku, parmak izini çıkar, Arc'takiyle karşılaştır. Hesap gerekmez, bize güvenmen gerekmez.",
+    wallH: "Duvar", statWishes: "Arc'a mühürlenen kayıt", statUsdc: "ödenen USDC", statWalrus: "Walrus'ta saklanan",
+    fAll: "Tümü", fEssay: "Makaleler", fThesis: "Tezler", fWalrus: "Walrus'ta",
+    fine: "Arc + Walrus Challenge için testnet demosudur. Walrus'ta depolama dönem (epoch) bazında ödenir ve uzatılabilir; testnet ağları zaman zaman sıfırlanır. Özel bir şey yükleme: buradaki her şey herkese açıktır.",
+    proofTitle: "Walrus'tan geri okundu", footer: "Arc kanıtlar. Walrus saklar.",
+    onWalrus: "Walrus'ta ✓", onlyArc: "Sadece Arc", kWish: "Dilek", kEssay: "Makale", kThesis: "Tez",
+    open: "aç ↗", verified: "✓ parmak izi Arc ile eşleşiyor", mismatch: "✗ parmak izi EŞLEŞMİYOR",
+    errEmpty: "Önce bir şey yaz.", errTitle: "Bir başlık ekle.", errFile: "Dosyaların toplamı en fazla 3 MB olabilir.", errMax: "Bir kayıtta en fazla 5 parça olabilir.", errNoFile: "En az bir dosya ekle.",
+    parts: "dosya", files: "Walrus'taki dosyalar",
+    noWallet: "EVM cüzdanı bulunamadı. MetaMask veya Rabby kur.",
   },
 };
 let lang = localStorage.getItem("lang") || (navigator.language.startsWith("tr") ? "tr" : "en");
-const t = (k) => T[lang][k] ?? k;
+const t = (k) => T[lang][k] ?? T.en[k] ?? k;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 function applyLang() {
   document.documentElement.lang = lang;
-  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
-  document.querySelectorAll("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+  $$("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  $$("[data-i18n-html]").forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)));
+  $$("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
   $("#langBtn").textContent = lang === "en" ? "TR" : "EN";
   if (account) $("#connectBtn").textContent = short(account);
   renderWall();
 }
-const $ = (s) => document.querySelector(s);
-const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
-const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-let account = null, wishes = [], fee = ethers.parseEther("0.01");
+let account = null, entries = [], fee = ethers.parseEther("0.01"), kind = "wish", filter = "all";
 
+/* ---------- composer ---------- */
+const MAX_PARTS = 5;
+const IMG_MAX_EDGE = 2400;
+let files = []; // { bytes, contentType, fileName, preview }
+
+function setKind(k) {
+  kind = k;
+  $$("#tabs .tab").forEach((b) => b.classList.toggle("on", b.dataset.kind === k));
+  $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== k));
+  refreshFingerprint();
+}
+$("#tabs").onclick = (e) => { const b = e.target.closest("[data-kind]"); if (b) setKind(b.dataset.kind); };
+$$(".use").forEach((u) => (u.onclick = () => { setKind(u.dataset.go); $("#write").scrollIntoView(); }));
+
+async function sha256Hex(bytes) {
+  const d = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+// Must match lib/seal.js: sha256 over the newline-joined hex sha256 of each part.
+async function fingerprintOf(parts) {
+  const hashes = [];
+  for (const p of parts) hashes.push(await sha256Hex(p.bytes));
+  return sha256Hex(new TextEncoder().encode(hashes.join("\n")));
+}
+function currentParts() {
+  const parts = [];
+  if (kind === "essay") {
+    const body = $("#essayBody").value;
+    if (body.trim()) parts.push({ bytes: new TextEncoder().encode(body), contentType: "text/markdown", fileName: "essay.md" });
+  }
+  return parts.concat(files);
+}
+const totalBytes = (parts) => parts.reduce((n, p) => n + p.bytes.length, 0);
+
+let fpTimer;
+function refreshFingerprint() {
+  clearTimeout(fpTimer);
+  fpTimer = setTimeout(async () => {
+    const parts = currentParts();
+    $("#fpRow").hidden = !parts.length;
+    if (parts.length) $("#fp").textContent = await fingerprintOf(parts);
+  }, 200);
+}
+$("#wishInput").oninput = (e) => ($("#charCount").textContent = e.target.value.length);
+$("#essayBody").oninput = (e) => { $("#essaySize").textContent = (new Blob([e.target.value]).size / 1024).toFixed(1); refreshFingerprint(); };
+
+// Phone photos are often 4–10 MB: re-encode big images to JPEG <= 2400px.
+async function shrinkImage(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 700 * 1024) return file;
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, IMG_MAX_EDGE / Math.max(bmp.width, bmp.height));
+  const canvas = new OffscreenCanvas(Math.round(bmp.width * scale), Math.round(bmp.height * scale));
+  canvas.getContext("2d").drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  let blob;
+  for (const q of [0.85, 0.75, 0.6]) {
+    blob = await canvas.convertToBlob({ type: "image/jpeg", quality: q });
+    if (blob.size < 1.2 * 1024 * 1024) break;
+  }
+  return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+}
+const TYPE_BY_EXT = { pdf: "application/pdf", md: "text/markdown", txt: "text/plain", epub: "application/epub+zip", doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+async function addFiles(list) {
+  for (const raw of list) {
+    if (files.length >= MAX_PARTS - (kind === "essay" ? 1 : 0)) { alert(t("errMax")); break; }
+    const f = await shrinkImage(raw);
+    const contentType = f.type || TYPE_BY_EXT[f.name.split(".").pop().toLowerCase()] || "application/octet-stream";
+    const part = { bytes: new Uint8Array(await f.arrayBuffer()), contentType, fileName: f.name,
+      preview: contentType.startsWith("image/") ? URL.createObjectURL(f) : null };
+    if (totalBytes(currentParts()) + part.bytes.length > MAX_DOC) { alert(t("errFile")); break; }
+    files.push(part);
+    if (kind === "thesis" && !$("#thesisTitle").value) $("#thesisTitle").value = f.name.replace(/\.[^.]+$/, "").slice(0, 120);
+  }
+  renderFiles();
+}
+function renderFiles() {
+  $("#files").innerHTML = files.map((p, i) => `
+    <div class="file">${p.preview ? `<img src="${p.preview}" alt="">` : `<span class="ic">${p.contentType === "application/pdf" ? "📕" : "📄"}</span>`}
+      <span title="${esc(p.fileName)}">${esc(p.fileName)}</span><span class="muted">${(p.bytes.length / 1024).toFixed(0)} KB</span>
+      <button type="button" data-drop-index="${i}" aria-label="remove">×</button></div>`).join("");
+  refreshFingerprint();
+}
+$("#files").onclick = (e) => {
+  const i = e.target.dataset?.dropIndex; if (i === undefined) return;
+  const [p] = files.splice(Number(i), 1);
+  if (p.preview) URL.revokeObjectURL(p.preview);
+  renderFiles();
+};
+$("#fileInput").onchange = (e) => { addFiles([...e.target.files]); e.target.value = ""; };
+const drop = $("#drop");
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles([...e.dataTransfer.files]); };
+
+/* ---------- wallet + payment ---------- */
 async function ensureWallet() {
   if (!window.ethereum) throw new Error(t("noWallet"));
   const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -192,40 +505,61 @@ function step(name, state, link) {
   if (link) li.insertAdjacentHTML("beforeend", `<a href="${link.href}" target="_blank" rel="noopener">${link.text}</a>`);
 }
 
-async function seal(txHash) {
-  for (let i = 0; i < 4; i++) {
-    const r = await fetch("/api/seal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ txHash }) });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok) return j;
-    if (r.status === 400) throw new Error(j.error);
-    await new Promise((res) => setTimeout(res, 3000 * (i + 1)));
-  }
-  throw new Error("Walrus write failed");
+function toBase64(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
 }
 
-$("#wishBtn").onclick = async () => {
-  const msg = $("#wishInput").value.trim();
-  if (!msg) return alert(t("empty"));
-  $("#wishBtn").disabled = true;
+async function seal(txHash, parts) {
+  const payload = { txHash };
+  if (parts.length) payload.parts = parts.map((p) => ({ dataBase64: toBase64(p.bytes), contentType: p.contentType, fileName: p.fileName }));
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch("/api/seal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return j;
+    if (r.status >= 400 && r.status < 500 && r.status !== 404) throw new Error(j.error);
+    await new Promise((res) => setTimeout(res, 3000 * (i + 1)));
+  }
+  throw new Error("Walrus write failed — your Arc payment is safe; reopen the entry later to retry.");
+}
+
+async function buildMessage() {
+  const parts = currentParts();
+  if (totalBytes(parts) > MAX_DOC) throw new Error(t("errFile"));
+  if (kind === "wish") {
+    const m = $("#wishInput").value.trim().replace(/\s+/g, " ");
+    if (!m) throw new Error(t("errEmpty"));
+    if (!parts.length) return { message: m, parts };
+    return { message: `[wish] ${m} · sha256:${await fingerprintOf(parts)}`, parts };
+  }
+  const title = $(kind === "essay" ? "#essayTitle" : "#thesisTitle").value.trim().replace(/\s+/g, " ");
+  if (!title) throw new Error(t("errTitle"));
+  if (!parts.length) throw new Error(kind === "essay" ? t("errEmpty") : t("errNoFile"));
+  return { message: `[${kind}] ${title} · sha256:${await fingerprintOf(parts)}`, parts };
+}
+
+$("#sendBtn").onclick = async () => {
+  let built;
+  try { built = await buildMessage(); } catch (e) { return alert(e.message); }
+  $("#sendBtn").disabled = true;
   $("#steps").hidden = false;
   ["pay", "mint", "walrus"].forEach((s) => step(s, ""));
-  let txHash;
   try {
     step("pay", "active");
     const provider = await ensureWallet();
     const c = new ethers.Contract(CONTRACT, ABI, await provider.getSigner());
-    const tx = await c.makeAWish(msg, { value: fee });
-    txHash = tx.hash;
+    const tx = await c.makeAWish(built.message, { value: fee });
     step("pay", "done", { href: `${EXPLORER}/tx/${tx.hash}`, text: "tx ↗" });
     step("mint", "active");
     await tx.wait();
     step("mint", "done");
     step("walrus", "active");
-    const s = await seal(tx.hash);
+    const s = await seal(tx.hash, built.parts);
     step("walrus", "done", { href: SUISCAN + s.blobObjectId, text: "blob ↗" });
-    $("#wishInput").value = "";
-    $("#charCount").textContent = "0";
-    await loadWishes();
+    ["#wishInput", "#essayTitle", "#essayBody", "#thesisTitle"].forEach((q) => ($(q).value = ""));
+    files.forEach((p) => p.preview && URL.revokeObjectURL(p.preview)); files = []; renderFiles();
+    await loadWall();
     openProof(s.tokenId);
   } catch (e) {
     console.error(e);
@@ -233,33 +567,40 @@ $("#wishBtn").onclick = async () => {
     if (cur) cur.className = "fail";
     alert(e.shortMessage || e.message);
   } finally {
-    $("#wishBtn").disabled = false;
+    $("#sendBtn").disabled = false;
   }
 };
 
 $("#connectBtn").onclick = () => ensureWallet().catch((e) => alert(e.message));
 $("#langBtn").onclick = () => { lang = lang === "en" ? "tr" : "en"; localStorage.setItem("lang", lang); applyLang(); };
-$("#wishInput").oninput = (e) => ($("#charCount").textContent = e.target.value.length);
 
-async function loadWishes() {
-  const r = await fetch("/api/wishes");
-  const j = await r.json();
-  wishes = j.wishes || [];
-  $("#statWishes").textContent = wishes.length;
-  $("#statUsdc").textContent = (wishes.length * Number(ethers.formatEther(fee))).toFixed(2);
+/* ---------- wall ---------- */
+async function loadWall() {
+  const j = await (await fetch("/api/wishes")).json();
+  entries = j.wishes || [];
+  $("#statWishes").textContent = entries.length;
+  $("#statUsdc").textContent = (entries.length * Number(ethers.formatEther(fee))).toFixed(2);
   $("#statWalrus").textContent = j.stored ?? 0;
   renderWall();
 }
-
+$("#filters").onclick = (e) => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  filter = b.dataset.f;
+  $$("#filters .tab").forEach((x) => x.classList.toggle("on", x === b));
+  renderWall();
+};
+const KIND_LABEL = { wish: "kWish", essay: "kEssay", thesis: "kThesis" };
+const KIND_ICON = { wish: "🌠", essay: "✍️", thesis: "🎓" };
 function renderWall() {
-  $("#wall").innerHTML = wishes.slice(0, 60).map((w) => `
+  const list = entries.filter((w) => filter === "all" || (filter === "walrus" ? w.walrus : w.kind === filter));
+  $("#wall").innerHTML = list.slice(0, 60).map((w) => `
     <article class="wish">
-      <q>${esc(w.message)}</q>
+      <span class="kind">${KIND_ICON[w.kind]} ${t(KIND_LABEL[w.kind])}</span>
+      ${w.kind === "wish" ? `<q>${esc(w.title ?? w.message)}</q>` : `<span class="t">${esc(w.title)}</span>`}
+      ${w.sha256 ? `<span class="fp">${w.parts ? `📎 ${w.parts} ${t("parts")} · ` : ""}sha256:${w.sha256.slice(0, 12)}…</span>` : ""}
       <div class="meta">
         <span>#${w.tokenId} · ${short(w.sender)}</span>
-        ${w.walrus
-          ? `<a class="badge on" data-id="${w.tokenId}">${t("onWalrus")}</a>`
-          : `<span class="badge">${t("onlyArc")}</span>`}
+        ${w.walrus ? `<a class="badge on" data-id="${w.tokenId}">${t("onWalrus")}</a>` : `<span class="badge">${t("onlyArc")}</span>`}
       </div>
     </article>`).join("");
 }
@@ -268,21 +609,45 @@ $("#wall").onclick = (e) => { const id = e.target.dataset?.id; if (id) openProof
 async function openProof(id) {
   $("#proofBody").textContent = "…";
   $("#proofLinks").textContent = "";
+  $("#proofGallery").innerHTML = "";
   $("#proof").showModal();
-  const r = await fetch(`/api/wish?id=${id}`);
-  const j = await r.json();
-  $("#proofBody").textContent = JSON.stringify(j.record ?? j, null, 2);
-  if (j.blobObjectId) {
-    $("#proofLinks").innerHTML =
-      `Morse entry #${j.entryId} · <a href="${SUISCAN + j.blobObjectId}" target="_blank" rel="noopener">Walrus blob object ↗</a> · ` +
-      `<a href="${EXPLORER}/tx/${j.record.proof.txHash}" target="_blank" rel="noopener">Arc tx ↗</a>`;
+  const j = await (await fetch(`/api/wish?id=${id}`)).json();
+  const rec = j.record;
+  if (!rec) { $("#proofBody").textContent = JSON.stringify(j, null, 2); return; }
+  const links = [`Morse entry #${j.entryId}`, `<a href="${SUISCAN + j.blobObjectId}" target="_blank" rel="noopener">Walrus blob ↗</a>`,
+    `<a href="${EXPLORER}/tx/${rec.proof?.txHash}" target="_blank" rel="noopener">Arc tx ↗</a>`];
+  let body = JSON.stringify(rec, null, 2);
+  let gallery = "";
+  if (rec.content?.parts?.length) {
+    // Independent check: fetch every part back from Walrus and re-derive the fingerprint in the browser.
+    try {
+      const got = [];
+      for (const p of rec.content.parts) {
+        const bytes = new Uint8Array(await (await fetch(`/api/doc?id=${id}&part=${p.part}`)).arrayBuffer());
+        got.push({ ...p, bytes });
+      }
+      const ok = (await fingerprintOf(got)) === MSG_RE.exec(rec.proof.onchainMessage)?.[3];
+      links.push(`<b style="color:${ok ? "var(--walrus)" : "var(--err)"}">${t(ok ? "verified" : "mismatch")}</b>`);
+      for (const p of got) {
+        const href = `/api/doc?id=${id}&part=${p.part}`;
+        if (p.contentType.startsWith("image/")) {
+          gallery += `<a href="${href}" target="_blank" rel="noopener"><img src="${URL.createObjectURL(new Blob([p.bytes], { type: p.contentType }))}" alt="${esc(p.fileName || "")}"></a>`;
+        } else if (p.contentType.startsWith("text/")) {
+          body = new TextDecoder().decode(p.bytes) + "\n\n———\n" + body;
+        }
+      }
+      links.push(t("files") + ": " + got.map((p) => `<a href="/api/doc?id=${id}&part=${p.part}" target="_blank" rel="noopener">${esc(p.fileName || "part " + p.part)}</a>`).join(", "));
+    } catch (e) { console.error(e); }
   }
+  $("#proofGallery").innerHTML = gallery;
+  $("#proofLinks").innerHTML = links.join(" · ");
+  $("#proofBody").textContent = body;
 }
 
 new ethers.Contract(CONTRACT, ABI, new ethers.JsonRpcProvider("https://arc-testnet.drpc.org"))
   .WISH_FEE().then((f) => { fee = f; $("#feeLabel").textContent = ethers.formatEther(f); }).catch(() => {});
 applyLang();
-loadWishes().catch(console.error);
+loadWall().catch(console.error);
 </script>
 </body>
 </html>
