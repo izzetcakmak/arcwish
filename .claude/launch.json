@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "arcwish", "runtimeExecutable": "node", "runtimeArgs": ["--env-file=.env", "scripts/dev.mjs"], "port": 3000 }
+  ]
+}
