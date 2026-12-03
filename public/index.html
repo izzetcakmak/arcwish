@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcwish — wishes paid in USDC on Arc, kept forever on Walrus</title>
+<meta name="description" content="Make a wish for 0.01 USDC on Arc. It mints an NFT and the wish itself is stored on Walrus through Morse.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-icon-180x180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0b1020">
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a33; --line: #243055; --text: #e8ecf8; --muted: #8f9bc0;
+    --usdc: #3b82f6; --walrus: #2dd4bf; --gold: #fbbf24; --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(1200px 600px at 50% -200px, #1e2a5a 0%, var(--bg) 60%); color: var(--text); min-height: 100vh; }
+  a { color: var(--walrus); }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; max-width: 960px; margin: 0 auto; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: .3px; }
+  .brand span { color: var(--gold); }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 6px 10px; font-size: 13px; }
+  .primary { background: linear-gradient(135deg, var(--usdc), #6366f1); color: #fff; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 24px 64px; }
+  .hero { text-align: center; padding: 28px 0 18px; }
+  .hero h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 8px; line-height: 1.15; }
+  .hero p { color: var(--muted); margin: 0 auto; max-width: 620px; }
+  .chips { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .chip.usdc { border-color: var(--usdc); color: #93c5fd; }
+  .chip.walrus { border-color: var(--walrus); color: var(--walrus); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px; margin-top: 22px; }
+  textarea { width: 100%; min-height: 96px; resize: vertical; background: #0b1226; color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font: inherit; }
+  textarea:focus { outline: 2px solid var(--usdc); border-color: transparent; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+  .steps li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #0b1226; border: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .steps li .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; }
+  .steps li.active { color: var(--text); } .steps li.active .dot { background: var(--gold); animation: pulse 1s infinite; }
+  .steps li.done { color: var(--text); } .steps li.done .dot { background: var(--walrus); }
+  .steps li.fail { color: var(--err); } .steps li.fail .dot { background: var(--err); }
+  .steps li a { margin-left: auto; font-size: 13px; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat { flex: 1; min-width: 140px; background: #0b1226; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .stat b { display: block; font-size: 24px; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+  .wish { background: #0b1226; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .wish q { font-size: 15px; word-break: break-word; }
+  .wish .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); text-decoration: none; }
+  .badge.on { border-color: var(--walrus); color: var(--walrus); cursor: pointer; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; max-width: 640px; width: 92vw; }
+  dialog::backdrop { background: #000a; }
+  pre { background: #0b1226; padding: 12px; border-radius: 10px; overflow: auto; font-size: 12px; max-height: 50vh; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Arc<span>wish</span></div>
+  <div class="top-actions">
+    <button class="ghost" id="langBtn">TR</button>
+    <button class="ghost" id="connectBtn" data-i18n="connect">Connect wallet</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="title">Make a wish. Pay in USDC. Keep it forever.</h1>
+    <p data-i18n="subtitle">Every wish costs 0.01 USDC on Arc and mints an NFT. Then the wish itself is written to Walrus through Morse, so it outlives any server, including ours.</p>
+    <div class="chips">
+      <span class="chip usdc">Arc Testnet · USDC</span>
+      <span class="chip walrus">Walrus · Morse</span>
+      <span class="chip">ERC-721</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <textarea id="wishInput" maxlength="280" data-i18n-ph="placeholder" placeholder="I wish…"></textarea>
+    <div class="row">
+      <span class="muted"><span id="feeLabel">0.01</span> USDC · <span id="charCount">0</span>/280</span>
+      <button class="primary" id="wishBtn" data-i18n="send">Make a wish · 0.01 USDC</button>
+    </div>
+    <ol class="steps" id="steps" hidden>
+      <li data-step="pay"><span class="dot"></span><span data-i18n="s1">Pay 0.01 USDC on Arc</span></li>
+      <li data-step="mint"><span class="dot"></span><span data-i18n="s2">Mint your wish NFT</span></li>
+      <li data-step="walrus"><span class="dot"></span><span data-i18n="s3">Store the wish on Walrus (Morse)</span></li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <div class="stats">
+      <div class="stat"><b id="statWishes">–</b><span class="muted" data-i18n="statWishes">wishes on Arc</span></div>
+      <div class="stat"><b id="statUsdc">–</b><span class="muted" data-i18n="statUsdc">USDC wished</span></div>
+      <div class="stat"><b id="statWalrus">–</b><span class="muted" data-i18n="statWalrus">kept on Walrus</span></div>
+    </div>
+    <div class="wall" id="wall"></div>
+  </section>
+</main>
+
+<dialog id="proof">
+  <h3 data-i18n="proofTitle">Read back from Walrus</h3>
+  <p class="muted" id="proofLinks"></p>
+  <pre id="proofBody">…</pre>
+  <form method="dialog" style="text-align:right"><button class="ghost">OK</button></form>
+</dialog>
+
+<footer>
+  <span data-i18n="footer">Built for the Arc + Walrus Challenge.</span>
+  · <a href="https://explorer.testnet.arc.io/address/0x7C51Acfdcff284c7cEc7b907ADc81948B632593a" target="_blank" rel="noopener">contract</a>
+</footer>
+
+<script type="module">
+import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.13.4/+esm";
+
+const CONTRACT = "0x7C51Acfdcff284c7cEc7b907ADc81948B632593a";
+const CHAIN = {
+  chainId: "0x4cef52", chainName: "Arc Testnet",
+  nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 },
+  rpcUrls: ["https://rpc.testnet.arc.network"], blockExplorerUrls: ["https://explorer.testnet.arc.io"],
+};
+const EXPLORER = "https://explorer.testnet.arc.io";
+const SUISCAN = "https://suiscan.xyz/testnet/object/";
+const ABI = ["function makeAWish(string _message) payable", "function WISH_FEE() view returns (uint256)"];
+
+const T = {
+  en: {
+    connect: "Connect wallet", title: "Make a wish. Pay in USDC. Keep it forever.",
+    subtitle: "Every wish costs 0.01 USDC on Arc and mints an NFT. Then the wish itself is written to Walrus through Morse, so it outlives any server, including ours.",
+    placeholder: "I wish…", send: "Make a wish · 0.01 USDC",
+    s1: "Pay 0.01 USDC on Arc", s2: "Mint your wish NFT", s3: "Store the wish on Walrus (Morse)",
+    statWishes: "wishes on Arc", statUsdc: "USDC wished", statWalrus: "kept on Walrus",
+    proofTitle: "Read back from Walrus", footer: "Built for the Arc + Walrus Challenge.",
+    onWalrus: "on Walrus ✓", onlyArc: "Arc only", empty: "Write a wish first.", noWallet: "No EVM wallet found. Install MetaMask or Rabby.",
+    done: "Your wish is on Arc and on Walrus.", retry: "Walrus write failed, retrying…",
+  },
+  tr: {
+    connect: "Cüzdan bağla", title: "Bir dilek tut. USDC ile öde. Sonsuza dek kalsın.",
+    subtitle: "Her dilek Arc üzerinde 0.01 USDC tutar ve bir NFT basar. Ardından dileğin kendisi Morse ile Walrus'a yazılır; hiçbir sunucuya, bizimkine bile bağlı kalmaz.",
+    placeholder: "Dileğim…", send: "Dilek tut · 0.01 USDC",
+    s1: "Arc'ta 0.01 USDC öde", s2: "Dilek NFT'ni bas", s3: "Dileği Walrus'a kaydet (Morse)",
+    statWishes: "Arc'taki dilek", statUsdc: "USDC ile dilendi", statWalrus: "Walrus'ta saklanan",
+    proofTitle: "Walrus'tan geri okundu", footer: "Arc + Walrus Challenge için yapıldı.",
+    onWalrus: "Walrus'ta ✓", onlyArc: "Sadece Arc", empty: "Önce bir dilek yaz.", noWallet: "EVM cüzdanı bulunamadı. MetaMask veya Rabby kur.",
+    done: "Dileğin hem Arc'ta hem Walrus'ta.", retry: "Walrus kaydı başarısız, tekrar deneniyor…",
+  },
+};
+let lang = localStorage.getItem("lang") || (navigator.language.startsWith("tr") ? "tr" : "en");
+const t = (k) => T[lang][k] ?? k;
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+  $("#langBtn").textContent = lang === "en" ? "TR" : "EN";
+  if (account) $("#connectBtn").textContent = short(account);
+  renderWall();
+}
+const $ = (s) => document.querySelector(s);
+const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+let account = null, wishes = [], fee = ethers.parseEther("0.01");
+
+async function ensureWallet() {
+  if (!window.ethereum) throw new Error(t("noWallet"));
+  const [a] = await window.ethereum.request({ method: "eth_requestAccounts" });
+  account = a;
+  $("#connectBtn").textContent = short(a);
+  const cid = await window.ethereum.request({ method: "eth_chainId" });
+  if (cid.toLowerCase() !== CHAIN.chainId) {
+    try {
+      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CHAIN.chainId }] });
+    } catch (e) {
+      if (e.code !== 4902) throw e;
+      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [CHAIN] });
+    }
+  }
+  return new ethers.BrowserProvider(window.ethereum);
+}
+
+function step(name, state, link) {
+  const li = document.querySelector(`[data-step="${name}"]`);
+  li.className = state;
+  li.querySelector("a")?.remove();
+  if (link) li.insertAdjacentHTML("beforeend", `<a href="${link.href}" target="_blank" rel="noopener">${link.text}</a>`);
+}
+
+async function seal(txHash) {
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch("/api/seal", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ txHash }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return j;
+    if (r.status === 400) throw new Error(j.error);
+    await new Promise((res) => setTimeout(res, 3000 * (i + 1)));
+  }
+  throw new Error("Walrus write failed");
+}
+
+$("#wishBtn").onclick = async () => {
+  const msg = $("#wishInput").value.trim();
+  if (!msg) return alert(t("empty"));
+  $("#wishBtn").disabled = true;
+  $("#steps").hidden = false;
+  ["pay", "mint", "walrus"].forEach((s) => step(s, ""));
+  let txHash;
+  try {
+    step("pay", "active");
+    const provider = await ensureWallet();
+    const c = new ethers.Contract(CONTRACT, ABI, await provider.getSigner());
+    const tx = await c.makeAWish(msg, { value: fee });
+    txHash = tx.hash;
+    step("pay", "done", { href: `${EXPLORER}/tx/${tx.hash}`, text: "tx ↗" });
+    step("mint", "active");
+    await tx.wait();
+    step("mint", "done");
+    step("walrus", "active");
+    const s = await seal(tx.hash);
+    step("walrus", "done", { href: SUISCAN + s.blobObjectId, text: "blob ↗" });
+    $("#wishInput").value = "";
+    $("#charCount").textContent = "0";
+    await loadWishes();
+    openProof(s.tokenId);
+  } catch (e) {
+    console.error(e);
+    const cur = document.querySelector(".steps li.active");
+    if (cur) cur.className = "fail";
+    alert(e.shortMessage || e.message);
+  } finally {
+    $("#wishBtn").disabled = false;
+  }
+};
+
+$("#connectBtn").onclick = () => ensureWallet().catch((e) => alert(e.message));
+$("#langBtn").onclick = () => { lang = lang === "en" ? "tr" : "en"; localStorage.setItem("lang", lang); applyLang(); };
+$("#wishInput").oninput = (e) => ($("#charCount").textContent = e.target.value.length);
+
+async function loadWishes() {
+  const r = await fetch("/api/wishes");
+  const j = await r.json();
+  wishes = j.wishes || [];
+  $("#statWishes").textContent = wishes.length;
+  $("#statUsdc").textContent = (wishes.length * Number(ethers.formatEther(fee))).toFixed(2);
+  $("#statWalrus").textContent = j.stored ?? 0;
+  renderWall();
+}
+
+function renderWall() {
+  $("#wall").innerHTML = wishes.slice(0, 60).map((w) => `
+    <article class="wish">
+      <q>${esc(w.message)}</q>
+      <div class="meta">
+        <span>#${w.tokenId} · ${short(w.sender)}</span>
+        ${w.walrus
+          ? `<a class="badge on" data-id="${w.tokenId}">${t("onWalrus")}</a>`
+          : `<span class="badge">${t("onlyArc")}</span>`}
+      </div>
+    </article>`).join("");
+}
+$("#wall").onclick = (e) => { const id = e.target.dataset?.id; if (id) openProof(id); };
+
+async function openProof(id) {
+  $("#proofBody").textContent = "…";
+  $("#proofLinks").textContent = "";
+  $("#proof").showModal();
+  const r = await fetch(`/api/wish?id=${id}`);
+  const j = await r.json();
+  $("#proofBody").textContent = JSON.stringify(j.record ?? j, null, 2);
+  if (j.blobObjectId) {
+    $("#proofLinks").innerHTML =
+      `Morse entry #${j.entryId} · <a href="${SUISCAN + j.blobObjectId}" target="_blank" rel="noopener">Walrus blob object ↗</a> · ` +
+      `<a href="${EXPLORER}/tx/${j.record.proof.txHash}" target="_blank" rel="noopener">Arc tx ↗</a>`;
+  }
+}
+
+new ethers.Contract(CONTRACT, ABI, new ethers.JsonRpcProvider("https://arc-testnet.drpc.org"))
+  .WISH_FEE().then((f) => { fee = f; $("#feeLabel").textContent = ethers.formatEther(f); }).catch(() => {});
+applyLang();
+loadWishes().catch(console.error);
+</script>
+</body>
+</html>
