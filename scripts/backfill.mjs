@@ -7,7 +7,7 @@ import { storedIndex, entryName } from "../lib/morse.js";
 const n = Number(process.argv[2] || 20);
 const index = await storedIndex();
 const todo = (await allWishes()).reverse().filter((w) => !index[entryName(w.tokenId)]).slice(0, n);
-console.log(`${Object.keys(index).length} already stored, sealing ${todo.length}`);
+console.log(`${Object.keys(index).filter((k) => k.startsWith("wish-")).length} wishes already stored, sealing ${todo.length}`);
 for (const w of todo) {
   try {
     const tx = await findMintTx(w.tokenId);
