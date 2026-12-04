@@ -273,7 +273,7 @@ const CONTRACT = "0x7C51Acfdcff284c7cEc7b907ADc81948B632593a";
 const CHAIN = {
   chainId: "0x4cef52", chainName: "Arc Testnet",
   nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 },
-  rpcUrls: ["https://rpc.testnet.arc.network"], blockExplorerUrls: ["https://explorer.testnet.arc.io"],
+  rpcUrls: ["https://arc-testnet.drpc.org", "https://rpc.testnet.arc.network"], blockExplorerUrls: ["https://explorer.testnet.arc.io"],
 };
 const EXPLORER = "https://explorer.testnet.arc.io";
 const SUISCAN = "https://suiscan.xyz/testnet/object/";
@@ -320,6 +320,7 @@ const T = {
     proofTitle: "Read back from Walrus", footer: "Arc proves it. Walrus keeps it.",
     onWalrus: "on Walrus ✓", onlyArc: "Arc only", kWish: "Wish", kEssay: "Essay", kThesis: "Thesis",
     open: "open ↗", verified: "✓ fingerprint matches Arc", mismatch: "✗ fingerprint does NOT match",
+    errRpc: "Your wallet could not reach Arc Testnet. In your wallet, edit the Arc Testnet network and set its RPC URL to https://arc-testnet.drpc.org, then try again.",
     errEmpty: "Write something first.", errTitle: "Add a title.", errFile: "Files must total 3 MB or less.", errMax: "Up to 5 parts per entry.", errNoFile: "Add at least one file.",
     parts: "files", files: "Files on Walrus",
     noWallet: "No EVM wallet found. Install MetaMask or Rabby.",
@@ -362,6 +363,7 @@ const T = {
     proofTitle: "Walrus'tan geri okundu", footer: "Arc kanıtlar. Walrus saklar.",
     onWalrus: "Walrus'ta ✓", onlyArc: "Sadece Arc", kWish: "Dilek", kEssay: "Makale", kThesis: "Tez",
     open: "aç ↗", verified: "✓ parmak izi Arc ile eşleşiyor", mismatch: "✗ parmak izi EŞLEŞMİYOR",
+    errRpc: "Cüzdanın Arc Testnet'e ulaşamadı. Cüzdanında Arc Testnet ağını düzenleyip RPC adresini https://arc-testnet.drpc.org yap, sonra tekrar dene.",
     errEmpty: "Önce bir şey yaz.", errTitle: "Bir başlık ekle.", errFile: "Dosyaların toplamı en fazla 3 MB olabilir.", errMax: "Bir kayıtta en fazla 5 parça olabilir.", errNoFile: "En az bir dosya ekle.",
     parts: "dosya", files: "Walrus'taki dosyalar",
     noWallet: "EVM cüzdanı bulunamadı. MetaMask veya Rabby kur.",
@@ -565,7 +567,8 @@ $("#sendBtn").onclick = async () => {
     console.error(e);
     const cur = document.querySelector(".steps li.active");
     if (cur) cur.className = "fail";
-    alert(e.shortMessage || e.message);
+    const msg = e.shortMessage || e.message || "";
+    alert(/could not coalesce|timeout|failed to fetch|internal json-rpc/i.test(msg) && cur?.dataset.step !== "walrus" ? t("errRpc") : msg);
   } finally {
     $("#sendBtn").disabled = false;
   }
