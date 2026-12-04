@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcwish Docs: proof on Arc, content on Walrus</title>
+<meta name="description" content="How Arcwish works: a USDC payment on Arc proves who wrote something and when, and Walrus keeps what was written. Fingerprints, verification, API and limits.">
+<meta property="og:title" content="Arcwish Docs">
+<meta property="og:description" content="How a 0.01 USDC payment on Arc and a blob on Walrus combine into a proof of authorship anyone can check.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" href="/apple-icon-180x180.png">
+<meta name="theme-color" content="#0b1020">
+<style>
+  :root {
+    --bg: #0b1020; --panel: #121a33; --panel2: #0b1226; --line: #243055; --text: #e8ecf8; --muted: #93a0c4;
+    --usdc: #3b82f6; --walrus: #2dd4bf; --gold: #fbbf24; --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; font: 16px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; background: radial-gradient(1200px 700px at 50% -250px, #1f2d63 0%, var(--bg) 62%); color: var(--text); min-height: 100vh; }
+  a { color: var(--walrus); text-underline-offset: 3px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; max-width: 1140px; margin: 0 auto; }
+  .brand { font-weight: 800; font-size: 20px; letter-spacing: .3px; text-decoration: none; color: var(--text); }
+  .brand span { color: var(--gold); }
+  .brand small { color: var(--muted); font-weight: 600; font-size: 14px; margin-left: 8px; }
+  .top-actions { display: flex; gap: 8px; }
+  .btn { font: inherit; border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 650; text-decoration: none; border: 1px solid var(--line); color: var(--muted); }
+  .btn.primary { background: linear-gradient(135deg, var(--usdc), #6366f1); color: #fff; border: 0; }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; max-width: 1140px; margin: 0 auto; padding: 8px 24px 80px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav.toc b { display: block; color: var(--muted); font-size: 12px; letter-spacing: .6px; text-transform: uppercase; margin: 18px 0 6px; }
+  nav.toc b:first-child { margin-top: 0; }
+  nav.toc a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0 4px 12px; border-left: 2px solid var(--line); }
+  nav.toc a:hover, nav.toc a.on { color: var(--text); border-left-color: var(--walrus); }
+
+  article { max-width: 760px; }
+  .eyebrow { display: inline-flex; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .4px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .eyebrow b.a { color: #93c5fd; } .eyebrow b.w { color: var(--walrus); }
+  h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.12; margin: 16px 0 12px; letter-spacing: -.5px; }
+  .lede { font-size: 19px; color: var(--muted); margin: 0 0 8px; }
+  .lede strong { color: var(--text); }
+  h2 { font-size: 27px; line-height: 1.25; margin: 64px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); padding-top: 28px; }
+  h3 { font-size: 19px; margin: 32px 0 8px; }
+  p, li { color: #cdd5ee; }
+  strong { color: var(--text); }
+  ul, ol { padding-left: 22px; }
+  li { margin: 6px 0; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .88em; background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: #dbe4ff; word-break: break-word; }
+  pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; word-break: normal; }
+  .c { color: #6b7aa6; } .k { color: #93c5fd; } .s { color: #86efac; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0; }
+  .pillar { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .pillar .tag { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+  .pillar.a .tag { color: #93c5fd; } .pillar.w .tag { color: var(--walrus); } .pillar.r .tag { color: var(--gold); }
+  .pillar h3 { margin: 6px 0 6px; font-size: 17px; }
+  .pillar p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+
+  .flow { counter-reset: s; list-style: none; padding: 0; margin: 20px 0; }
+  .flow li { counter-increment: s; position: relative; padding: 14px 16px 14px 58px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin: 10px 0; }
+  .flow li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: #16224a; color: #93c5fd; border: 1px solid #3b82f666; }
+  .flow li b { display: block; color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 650; font-size: 13px; letter-spacing: .3px; }
+  td { color: #cdd5ee; }
+  .tw { overflow-x: auto; }
+
+  .note { border: 1px solid var(--line); border-left: 3px solid var(--gold); background: var(--panel); border-radius: 12px; padding: 14px 16px; margin: 20px 0; }
+  .note.w { border-left-color: var(--walrus); }
+  .note p { margin: 0; }
+  .note p + p { margin-top: 8px; }
+
+  .ep { display: flex; gap: 10px; align-items: baseline; margin: 28px 0 6px; flex-wrap: wrap; }
+  .ep .m { font-size: 12px; font-weight: 800; letter-spacing: .5px; padding: 2px 8px; border-radius: 6px; background: #16224a; color: #93c5fd; border: 1px solid #3b82f666; }
+  .ep .m.post { background: #10302c; color: var(--walrus); border-color: #2dd4bf66; }
+  .ep code { font-size: 15px; }
+
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 650; padding: 10px 0; color: var(--text); }
+  details p { margin: 0 0 14px; }
+
+  footer { max-width: 1140px; margin: 0 auto; padding: 24px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .brand small { display: none; }
+    .btn { white-space: nowrap; }
+    nav.toc { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">Arc<span>wish</span><small>Docs</small></a>
+  <div class="top-actions">
+    <a class="btn" href="https://github.com/izzetcakmak/arcwish" target="_blank" rel="noopener" id="ghLink">GitHub</a>
+    <a class="btn primary" href="/#compose">Open the app</a>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc">
+    <b>Start here</b>
+    <a href="#overview">Overview</a>
+    <a href="#why">Why pay for a wish?</a>
+    <a href="#how">How it works</a>
+    <b>Concepts</b>
+    <a href="#kinds">Wishes, essays, theses</a>
+    <a href="#fingerprint">The fingerprint</a>
+    <a href="#record">The Walrus record</a>
+    <a href="#trust">Trust model</a>
+    <b>Build</b>
+    <a href="#verify">Verify an entry yourself</a>
+    <a href="#api">HTTP API</a>
+    <a href="#addresses">Networks and addresses</a>
+    <a href="#limits">Limits</a>
+    <b>More</b>
+    <a href="#lifetime">How long is forever?</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+
+  <article>
+    <span class="eyebrow"><b class="a">ARC</b> × <b class="w">WALRUS</b> · documentation</span>
+    <h1 id="overview">Proof meets permanence</h1>
+    <p class="lede"><strong>Arcwish turns a 0.01 USDC payment into a certificate of authorship.</strong> Arc records who wrote something and exactly when. Walrus keeps the words, photos and documents themselves. Together they produce a proof that anyone can check without asking us.</p>
+    <p>You can make a short wish, publish a full essay, or preserve a thesis, a research paper, a set of photos or a letter to your future self. Every entry is paid in USDC on Arc, minted as an NFT certificate to the author, and stored as a content record on Walrus through Morse, the storage kit by Arcadia Systems.</p>
+
+    <h2 id="why">Why pay for a wish?</h2>
+    <p>Free platforms keep your writing at their discretion. Posts get edited, accounts get closed, servers get switched off, and a screenshot proves nothing about when something was really written. A small payment changes the nature of the record: it becomes a transaction that the network itself has agreed on.</p>
+    <div class="grid3">
+      <div class="pillar a"><span class="tag">Arc · who and when</span><h3>A witness that cannot be bribed</h3><p>The USDC payment lands in an Arc block with your address and a timestamp. Nobody, including us, can backdate it or change its author.</p></div>
+      <div class="pillar w"><span class="tag">Walrus · what</span><h3>Content that outlives any server</h3><p>Your text and files are erasure coded across independent Walrus storage nodes, not kept on a single machine we could lose.</p></div>
+      <div class="pillar r"><span class="tag">Together · proof</span><h3>A link nobody can fake</h3><p>The Arc transaction carries a sha256 fingerprint of the exact bytes on Walrus. Change one pixel and the fingerprint no longer matches.</p></div>
+    </div>
+    <p>Arc alone could prove that you paid, but a blockchain is the wrong place for a 2 MB thesis. Walrus alone could store the file, but it would not say who wrote it first. Arcwish needs both, and the fingerprint is the thread that ties them together.</p>
+
+    <h2 id="how">How it works</h2>
+    <ol class="flow">
+      <li><b>Write and attach</b>Type a wish, an essay or a thesis title, and optionally add up to five photos or documents. Large photos are resized in your browser before anything is sent.</li>
+      <li><b>Fingerprint in the browser</b>Your browser hashes every part with sha256 and combines the hashes into a single fingerprint. At this point nothing has left your device.</li>
+      <li><b>Pay 0.01 USDC on Arc</b>Your wallet calls <code>makeAWish</code> on the Arcwish contract. The message stored onchain contains your text or title plus the fingerprint, and the contract mints an NFT certificate to your address.</li>
+      <li><b>Seal on Walrus</b>The app sends the transaction hash and the files to the Arcwish server. The server reads the transaction from Arc, checks that it is a real paid call to the contract, recomputes the fingerprint and refuses anything that does not match. Only then does it write the parts and a JSON record to Walrus through Morse.</li>
+      <li><b>Verify any time</b>Open the proof of any entry. Your browser downloads every part back from Walrus, recomputes the fingerprint and compares it with the one in the Arc transaction. A green check means the bytes are exactly what was paid for.</li>
+    </ol>
+
+    <h2 id="kinds">Wishes, essays and theses</h2>
+    <p>Every entry is one <code>makeAWish</code> call, so every entry costs the same 0.01 USDC. What differs is how the onchain message is shaped.</p>
+    <div class="tw"><table>
+      <tr><th>Kind</th><th>What you provide</th><th>Onchain message</th></tr>
+      <tr><td><strong>Wish</strong></td><td>Up to 280 characters, files optional</td><td>The wish text itself, or <code>[wish] text · sha256:…</code> when photos are attached</td></tr>
+      <tr><td><strong>Essay</strong></td><td>A title and a Markdown body, files optional</td><td><code>[essay] title · sha256:…</code></td></tr>
+      <tr><td><strong>Thesis</strong></td><td>A title and at least one file, such as a PDF</td><td><code>[thesis] title · sha256:…</code></td></tr>
+    </table></div>
+    <p>An essay body is stored as its own part, a Markdown file named <code>essay.md</code>, and is fingerprinted exactly like an attachment. Accepted file types are PDF, DOCX, DOC, EPUB, TXT, Markdown, PNG, JPEG, WebP and GIF.</p>
+
+    <h2 id="fingerprint">The fingerprint</h2>
+    <p>The fingerprint is a single sha256 value that commits to every part of an entry, in order. It is simple on purpose, so you can recompute it with any language or a terminal.</p>
+<pre><code><span class="c"># for each part, in order</span>
+h_i = hex( sha256( bytes_i ) )
+
+<span class="c"># join the lowercase hex hashes with a newline, then hash again</span>
+fingerprint = hex( sha256( h_1 + "\n" + h_2 + "\n" + … + h_n ) )</code></pre>
+    <p>The message written to Arc then looks like this:</p>
+<pre><code>[thesis] Coastal erosion in the Aegean · sha256:<span class="s">9f2c…e41a</span></code></pre>
+    <p>Because the fingerprint is inside a paid Arc transaction, it is timestamped by the network. Because the server will only store parts that reproduce it, the Walrus record can never drift away from what the author paid for.</p>
+    <div class="note w"><p><strong>Privacy note.</strong> A fingerprint reveals nothing about the content on its own. Keep in mind, though, that the parts themselves are stored publicly on Walrus, so anyone with the link can read them. Do not upload anything you would not publish.</p></div>
+
+    <h2 id="record">The Walrus record</h2>
+    <p>Arcwish keeps everything in one Morse publication on Walrus, inside a collection called <code>wishes</code>. Each entry produces:</p>
+    <ul>
+      <li><code>wish-&lt;tokenId&gt;</code>: a JSON record describing the entry and its proof.</li>
+      <li><code>doc-&lt;tokenId&gt;-&lt;part&gt;</code>: the raw bytes of each part, one blob per file.</li>
+    </ul>
+    <p>A record looks like this, shortened for reading:</p>
+<pre><code>{
+  <span class="k">"app"</span>: <span class="s">"arcwish"</span>, <span class="k">"version"</span>: 2, <span class="k">"kind"</span>: <span class="s">"thesis"</span>, <span class="k">"tokenId"</span>: 194,
+  <span class="k">"title"</span>: <span class="s">"Coastal erosion in the Aegean"</span>,
+  <span class="k">"author"</span>: <span class="s">"0xD4F1…e2c9"</span>, <span class="k">"timestamp"</span>: 1796380000,
+  <span class="k">"content"</span>: {
+    <span class="k">"fingerprint"</span>: <span class="s">"9f2c…e41a"</span>,
+    <span class="k">"parts"</span>: [{ <span class="k">"part"</span>: 0, <span class="k">"fileName"</span>: <span class="s">"thesis.pdf"</span>, <span class="k">"contentType"</span>: <span class="s">"application/pdf"</span>,
+                 <span class="k">"bytes"</span>: 2140112, <span class="k">"sha256"</span>: <span class="s">"…"</span>, <span class="k">"walrusBlobId"</span>: <span class="s">"…"</span>, <span class="k">"morseEntryId"</span>: 201 }]
+  },
+  <span class="k">"payment"</span>: { <span class="k">"asset"</span>: <span class="s">"USDC"</span>, <span class="k">"amount"</span>: <span class="s">"0.01"</span>, <span class="k">"chain"</span>: <span class="s">"arc-testnet"</span>, <span class="k">"chainId"</span>: 5042002 },
+  <span class="k">"proof"</span>: { <span class="k">"contract"</span>: <span class="s">"0x7C51…593a"</span>, <span class="k">"txHash"</span>: <span class="s">"0x…"</span>, <span class="k">"blockNumber"</span>: 75480000,
+             <span class="k">"onchainMessage"</span>: <span class="s">"[thesis] Coastal erosion in the Aegean · sha256:9f2c…e41a"</span> }
+}</code></pre>
+    <p>Every wish made before Arcwish moved to Walrus has also been copied into the publication, so the full history of the wall, 193 entries and counting, can be read straight from Walrus.</p>
+
+    <h2 id="trust">Trust model</h2>
+    <p>We want to be precise about what you have to trust and what you do not.</p>
+    <h3>What you do not have to trust</h3>
+    <ul>
+      <li><strong>Authorship and time.</strong> These come from the Arc transaction. They are signed by your wallet and ordered by the network.</li>
+      <li><strong>Content integrity.</strong> Anyone can recompute the fingerprint from the Walrus bytes and compare it with Arc. A server that altered a file would be caught immediately.</li>
+      <li><strong>Availability of our website.</strong> Records and files are readable from any public Walrus aggregator. If arcwish.xyz disappeared tomorrow, the data and the proofs would still be there.</li>
+    </ul>
+    <h3>What the Arcwish server does</h3>
+    <ul>
+      <li>It holds the Morse publisher key and pays the Walrus storage and Sui gas for every entry, so authors never need SUI or WAL.</li>
+      <li>It decides whether to store a submission, but only after it has verified a real payment on Arc and a matching fingerprint. It cannot store content for an entry nobody paid for, and it cannot change content without breaking the proof.</li>
+      <li>The publication itself is owned by the project owner's Sui wallet through its Morse OwnerCap. The server only holds a PublisherCap that allows it to add entries.</li>
+    </ul>
+
+    <h2 id="verify">Verify an entry yourself</h2>
+    <p>The proof dialog in the app runs this check for you, but it is worth knowing how to do it with nothing but public endpoints. Replace <code>194</code> with any token id.</p>
+    <h3>1. Read the record</h3>
+<pre><code>curl https://arcwish.xyz/api/wish?id=194</code></pre>
+    <p>The response contains the Walrus blob ids, the Arc transaction hash and the onchain message.</p>
+    <h3>2. Confirm the payment on Arc</h3>
+    <p>Open the transaction on the <a href="https://explorer.testnet.arc.io" target="_blank" rel="noopener">Arc testnet explorer</a>. Check that it calls <code>makeAWish</code> on the Arcwish contract, that it paid 0.01 USDC, and that its input contains the same <code>sha256:</code> value as the record.</p>
+    <h3>3. Recompute the fingerprint from Walrus</h3>
+    <p>Run this in any modern browser console or in Node 20 or later. It fetches every part from a public Walrus aggregator, so it does not depend on our server for the bytes.</p>
+<pre><code><span class="k">const</span> id = 194;
+<span class="k">const</span> { record } = <span class="k">await</span> (<span class="k">await</span> fetch(<span class="s">`https://arcwish.xyz/api/wish?id=${id}`</span>)).json();
+<span class="k">const</span> hex = (buf) =&gt; [...<span class="k">new</span> Uint8Array(buf)].map((b) =&gt; b.toString(16).padStart(2, <span class="s">"0"</span>)).join(<span class="s">""</span>);
+<span class="k">const</span> sha = <span class="k">async</span> (bytes) =&gt; hex(<span class="k">await</span> crypto.subtle.digest(<span class="s">"SHA-256"</span>, bytes));
+
+<span class="k">const</span> hashes = [];
+<span class="k">for</span> (<span class="k">const</span> p <span class="k">of</span> record.content.parts) {
+  <span class="k">const</span> url = <span class="s">`https://aggregator.walrus-testnet.walrus.space/v1/blobs/${p.walrusBlobId}`</span>;
+  hashes.push(<span class="k">await</span> sha(<span class="k">await</span> (<span class="k">await</span> fetch(url)).arrayBuffer()));
+}
+<span class="k">const</span> fingerprint = <span class="k">await</span> sha(<span class="k">new</span> TextEncoder().encode(hashes.join(<span class="s">"\n"</span>)));
+console.log(record.proof.onchainMessage.endsWith(<span class="s">"sha256:"</span> + fingerprint) ? <span class="s">"verified"</span> : <span class="s">"mismatch"</span>);</code></pre>
+    <p>For a plain wish without attachments, the record itself is the content: compare its <code>message</code> with the message in the Arc transaction.</p>
+
+    <h2 id="api">HTTP API</h2>
+    <p>The API is public, read mostly, and returns JSON. All endpoints live under <code>https://arcwish.xyz/api</code>.</p>
+
+    <div class="ep"><span class="m">GET</span><code>/api/wishes</code></div>
+    <p>Every entry on the contract, newest first. Each item carries <code>tokenId</code>, <code>sender</code>, <code>message</code>, <code>timestamp</code>, the parsed <code>kind</code>, <code>title</code> and <code>sha256</code>, a <code>walrus</code> object when the entry is stored, and the number of attached <code>parts</code>. The top level also reports <code>count</code> and <code>stored</code>. Responses are cached for 15 seconds.</p>
+
+    <div class="ep"><span class="m">GET</span><code>/api/wish?id=&lt;tokenId&gt;</code></div>
+    <p>The full Walrus record for one entry, plus the Morse <code>publicationId</code>, <code>entryId</code> and <code>blobObjectId</code> you need to find it on Sui.</p>
+
+    <div class="ep"><span class="m">GET</span><code>/api/doc?id=&lt;tokenId&gt;&amp;part=&lt;n&gt;</code></div>
+    <p>Streams the raw bytes of one part from Walrus with its original content type. Add <code>&amp;download=1</code> to receive it as a file download. Documents are served in a sandbox, so a stored file can never run scripts on this site.</p>
+
+    <div class="ep"><span class="m post">POST</span><code>/api/seal</code></div>
+    <p>Stores the content of a paid entry. The app calls it right after the Arc transaction is mined.</p>
+<pre><code>{
+  <span class="k">"txHash"</span>: <span class="s">"0x…"</span>,
+  <span class="k">"parts"</span>: [{ <span class="k">"dataBase64"</span>: <span class="s">"…"</span>, <span class="k">"contentType"</span>: <span class="s">"image/jpeg"</span>, <span class="k">"fileName"</span>: <span class="s">"sunrise.jpg"</span> }]
+}</code></pre>
+    <p>The call is idempotent: sealing the same transaction twice returns the existing record. It fails with a clear error when the transaction is not a paid <code>makeAWish</code> call, when the parts do not reproduce the fingerprint, or when the limits below are exceeded.</p>
+
+    <h2 id="addresses">Networks and addresses</h2>
+    <div class="tw"><table>
+      <tr><th>Item</th><th>Value</th></tr>
+      <tr><td>Arc network</td><td>Arc Testnet, chain id <code>5042002</code>, gas paid in USDC</td></tr>
+      <tr><td>Arcwish contract</td><td><a href="https://explorer.testnet.arc.io/address/0x7C51Acfdcff284c7cEc7b907ADc81948B632593a" target="_blank" rel="noopener"><code>0x7C51Acfdcff284c7cEc7b907ADc81948B632593a</code></a></td></tr>
+      <tr><td>Entry fee</td><td>0.01 USDC, read from <code>WISH_FEE()</code></td></tr>
+      <tr><td>Recommended Arc RPC</td><td><code>https://arc-testnet.drpc.org</code></td></tr>
+      <tr><td>Walrus network</td><td>Walrus Testnet on Sui Testnet</td></tr>
+      <tr><td>Morse publication</td><td><a href="https://suiscan.xyz/testnet/object/0x1b864bd77bd4ab53274d0f5f2c821cfdb4f89dd05a9c7cc32aa814c1f1df50db" target="_blank" rel="noopener"><code>0x1b864bd77bd4ab53274d0f5f2c821cfdb4f89dd05a9c7cc32aa814c1f1df50db</code></a></td></tr>
+      <tr><td>Public aggregator</td><td><code>https://aggregator.walrus-testnet.walrus.space</code></td></tr>
+    </table></div>
+    <div class="note"><p><strong>Wallet will not send?</strong> If your wallet shows an error such as “could not coalesce error”, its Arc RPC is not responding. Edit the Arc Testnet network in your wallet, set the RPC URL to <code>https://arc-testnet.drpc.org</code>, and try again.</p></div>
+
+    <h2 id="limits">Limits</h2>
+    <div class="tw"><table>
+      <tr><th>Limit</th><th>Value</th><th>Why</th></tr>
+      <tr><td>Wish text</td><td>280 characters</td><td>Keeps the onchain message small and cheap</td></tr>
+      <tr><td>Essay and thesis titles</td><td>120 characters</td><td>The title is written to Arc in full</td></tr>
+      <tr><td>Parts per entry</td><td>5</td><td>Each part is its own Walrus blob</td></tr>
+      <tr><td>Total size per entry</td><td>3 MB</td><td>Uploads pass through a serverless function with a 4.5 MB body limit</td></tr>
+      <tr><td>Photo resizing</td><td>Longest side 2400 px</td><td>Photos above 700 KB are recompressed in your browser before fingerprinting</td></tr>
+    </table></div>
+    <p>Because resizing happens before the fingerprint is computed, the fingerprint always describes the exact bytes that end up on Walrus.</p>
+
+    <h2 id="lifetime">How long is forever?</h2>
+    <p>Honesty matters more than a slogan, so here is the precise answer.</p>
+    <ul>
+      <li><strong>The Arc proof is permanent.</strong> The transaction, its timestamp, its author and its fingerprint stay in the chain history for as long as the network exists.</li>
+      <li><strong>Walrus storage is paid in epochs.</strong> Arcwish buys 50 epochs for every blob, and storage can be extended at any time by paying for more epochs. A blob that is renewed has no end date.</li>
+      <li><strong>Morse requires deletable blobs.</strong> This is a policy of the Morse storage kit. Only the publication owner could ever delete a blob, and even then the Arc fingerprint would remain, so nobody could quietly replace the content with something else.</li>
+      <li><strong>This is a testnet deployment.</strong> Arcwish currently runs on Arc Testnet and Walrus Testnet, where networks can be reset. The design carries over to mainnet unchanged.</li>
+    </ul>
+    <p>In short: what you wrote, who wrote it and when can never be rewritten. Keeping the bytes available is a renewable service, and Walrus makes that renewal open to anyone who cares about the content.</p>
+
+    <h2 id="faq">FAQ</h2>
+    <details><summary>Do I need SUI or WAL?</summary><p>No. You only need a little USDC on Arc Testnet for the entry fee and gas. Arcwish pays for Walrus storage and Sui gas on your behalf.</p></details>
+    <details><summary>Where does the 0.01 USDC go?</summary><p>It is paid to the Arcwish contract on Arc as the entry fee. It covers the cost of storing your content on Walrus and keeps the wall free of spam.</p></details>
+    <details><summary>What is the NFT for?</summary><p>It is your certificate. The contract mints it to the paying address, so ownership of the certificate and authorship of the entry live in the same wallet.</p></details>
+    <details><summary>Can I edit an entry after it is sealed?</summary><p>No, and that is the point. To publish a revision, create a new entry. Both will carry their own timestamps, which is often exactly what you want for a draft history.</p></details>
+    <details><summary>Is my content private?</summary><p>No. Everything stored on Walrus through Arcwish is public. Only upload work you are happy to publish.</p></details>
+    <details><summary>What happens if the upload to Walrus fails after I paid?</summary><p>Your payment and fingerprint are already on Arc, so nothing is lost. The app retries automatically, and the seal endpoint can be called again with the same transaction hash and files at any time.</p></details>
+    <details><summary>Can I use Arcwish from my own app?</summary><p>Yes. Call <code>makeAWish</code> with a message in the format above, then post the transaction hash and parts to <code>/api/seal</code>. Reading is fully open through the endpoints listed in the API section.</p></details>
+  </article>
+</div>
+
+<footer>Arcwish · proof on <a href="https://www.arc.network" target="_blank" rel="noopener">Arc</a>, content on <a href="https://www.walrus.xyz" target="_blank" rel="noopener">Walrus</a> through Morse by Arcadia Systems · <a href="/">Back to the app</a></footer>
+
+<script>
+  // Highlight the section currently in view.
+  const links = [...document.querySelectorAll("#toc a")];
+  const byId = Object.fromEntries(links.map((a) => [a.hash.slice(1), a]));
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { links.forEach((a) => a.classList.remove("on")); byId[e.target.id]?.classList.add("on"); }
+  }, { rootMargin: "0px 0px -75% 0px" });
+  Object.keys(byId).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+</script>
+</body>
+</html>
