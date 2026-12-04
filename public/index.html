@@ -369,7 +369,7 @@ const T = {
     noWallet: "EVM cüzdanı bulunamadı. MetaMask veya Rabby kur.",
   },
 };
-let lang = localStorage.getItem("lang") || (navigator.language.startsWith("tr") ? "tr" : "en");
+let lang = localStorage.getItem("lang") === "tr" ? "tr" : "en";
 const t = (k) => T[lang][k] ?? T.en[k] ?? k;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
